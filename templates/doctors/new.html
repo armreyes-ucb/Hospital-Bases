@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar médico | Centro Médico{% endblock %}
+
+{% block content %}
+<section class="container py-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Registrar médico</h1>
+            <p class="text-secondary mb-0">Completa los datos para que esté disponible al agendar una cita.</p>
+        </div>
+        <a href="{{ url_for('appointments.new_appointment') }}" class="btn btn-outline-primary">
+            Agendar cita
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post" action="{{ url_for('doctors.new_doctor') }}" class="row g-3">
+                <div class="col-12">
+                    <label for="nombre" class="form-label">Nombre completo</label>
+                    <input type="text" id="nombre" name="nombre" class="form-control"
+                           value="{{ values.nombre or '' }}" minlength="3" maxlength="120"
+                           autocomplete="name" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="especialidad" class="form-label">Especialidad</label>
+                    <input type="text" id="especialidad" name="especialidad" class="form-control"
+                           value="{{ values.especialidad or '' }}" minlength="2" maxlength="100"
+                           autocomplete="organization-title" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="telefono" class="form-label">Teléfono</label>
+                    <input type="tel" id="telefono" name="telefono" class="form-control"
+                           value="{{ values.telefono or '' }}" inputmode="numeric"
+                           pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="tel" required>
+                    <div class="form-text">Debe contener exactamente 8 dígitos.</div>
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row justify-content-end gap-2 pt-2">
+                    <a href="{{ url_for('appointments.new_appointment') }}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar médico</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

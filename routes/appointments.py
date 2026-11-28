@@ -56,7 +56,9 @@ def new_appointment():
         for field in ("paciente_id", "medico_id", "fecha", "hora")
     }
     patients = list(db["patients"].find({}, {"nombre": 1, "dni": 1}).sort("nombre", 1))
-    doctors = list(db["doctors"].find({}, {"nombre": 1}).sort("nombre", 1))
+    doctors = list(
+        db["doctors"].find({}, {"nombre": 1, "especialidad": 1}).sort("nombre", 1)
+    )
 
     if request.method == "POST":
         error = validate_appointment(values, patients, doctors)

@@ -21,6 +21,10 @@
                            href="{{ url_for('patients.list_patients') }}">Pacientes</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link{% if request.blueprint == 'doctors' %} active{% endif %}"
+                           href="{{ url_for('doctors.new_doctor') }}">Médicos</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link{% if request.endpoint == 'appointments.list_today_appointments' %} active{% endif %}"
                            href="{{ url_for('appointments.list_today_appointments') }}">Citas del día</a>
                     </li>
