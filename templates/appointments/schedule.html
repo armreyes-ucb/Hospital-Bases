@@ -13,7 +13,10 @@
     </p>
     {% endif %}
     {% if not doctors %}
-    <p class="alert alert-warning">Carga un médico en el catálogo para poder agendar una cita.</p>
+    <p class="alert alert-warning">
+        <a href="{{ url_for('doctors.new_doctor') }}" class="alert-link">Registra un médico</a>
+        para poder agendar una cita.
+    </p>
     {% endif %}
 
     <div class="card">
@@ -36,7 +39,7 @@
                         <option value="" disabled{% if not values.medico_id %} selected{% endif %}>Selecciona un médico</option>
                         {% for doctor in doctors %}
                         <option value="{{ doctor._id }}"{% if doctor._id|string == values.medico_id %} selected{% endif %}>
-                            {{ doctor.nombre }}
+                            {{ doctor.nombre }}{% if doctor.especialidad %} · {{ doctor.especialidad }}{% endif %}
                         </option>
                         {% endfor %}
                     </select>
