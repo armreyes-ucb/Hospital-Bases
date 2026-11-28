@@ -17,7 +17,10 @@ HOSPITAL_TIMEZONE = timezone(timedelta(hours=-4), "America/La_Paz")
 def list_today_appointments():
     now = datetime.now(HOSPITAL_TIMEZONE)
     appointments = list(db["appointments"].aggregate([
-        {"$match": {"fecha": now.date().isoformat()}},
+        {"$match": {
+            "fecha": now.date().isoformat(),
+            "estado": {"$ne": "cancelada"},
+        }},
         {"$sort": {"hora": 1, "_id": 1}},
         {"$lookup": {
             "from": "patients",
@@ -32,7 +35,7 @@ def list_today_appointments():
             "as": "doctor",
         }},
         {"$project": {
-            "_id": 0,
+            "_id": 1,
             "hora": 1,
             "patient_name": {"$arrayElemAt": ["$patient.nombre", 0]},
             "doctor_name": {"$arrayElemAt": ["$doctor.nombre", 0]},
@@ -63,6 +66,7 @@ def new_appointment():
                 "medico_id": ObjectId(values["medico_id"]),
                 "fecha": values["fecha"],
                 "hora": values["hora"],
+                "estado": "pendiente",
             })
             flash("Cita médica agendada correctamente.", "success")
             return redirect(url_for("appointments.new_appointment"), code=303)
@@ -76,6 +80,24 @@ def new_appointment():
         opening_time=OPENING_TIME.strftime("%H:%M"),
         closing_time=CLOSING_TIME.strftime("%H:%M"),
     )
+
+
+@appointments_bp.post("/citas/<appointment_id>/cancelar")
+def cancel_appointment(appointment_id):
+    if not ObjectId.is_valid(appointment_id):
+        flash("La cita seleccionada no es válida.", "danger")
+        return redirect(url_for("appointments.list_today_appointments"), code=303)
+
+    result = db["appointments"].update_one(
+        {"_id": ObjectId(appointment_id), "estado": {"$ne": "cancelada"}},
+        {"$set": {"estado": "cancelada"}},
+    )
+    if result.modified_count:
+        flash("La cita fue cancelada correctamente.", "success")
+    else:
+        flash("La cita ya fue cancelada o no existe.", "warning")
+
+    return redirect(url_for("appointments.list_today_appointments"), code=303)
 
 
 def validate_appointment(values, patients, doctors):
