@@ -44,7 +44,8 @@
                         </td>
                         <td>
                             <button type="button" class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="modal" data-bs-target="#cancel-appointment-modal">
+                                    data-bs-toggle="modal" data-bs-target="#cancel-appointment-modal"
+                                    data-cancel-url="{{ url_for('appointments.cancel_appointment', appointment_id=appointment._id) }}">
                                 Cancelar cita
                             </button>
                         </td>
@@ -62,14 +63,15 @@
                         <h2 class="modal-title fs-5" id="cancel-appointment-title">Cancelar cita</h2>
                     </div>
                     <div class="modal-body" id="cancel-appointment-description">
-                        <p>¿Confirmas que quieres cancelar esta cita?</p>
-                        <p class="mb-0 text-secondary">La cancelación aún no está habilitada.</p>
+                        <p class="mb-0">¿Confirmas que quieres cancelar esta cita?</p>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Volver</button>
-                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
-                            Confirmar cancelación
-                        </button>
+                        <form id="cancel-appointment-form" method="post">
+                            <button type="submit" class="btn btn-danger">
+                                Confirmar cancelación
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -81,4 +83,17 @@
         {% endif %}
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const cancelAppointmentModal = document.getElementById("cancel-appointment-modal");
+    const cancelAppointmentForm = document.getElementById("cancel-appointment-form");
+
+    if (cancelAppointmentModal && cancelAppointmentForm) {
+        cancelAppointmentModal.addEventListener("show.bs.modal", (event) => {
+            cancelAppointmentForm.action = event.relatedTarget.dataset.cancelUrl;
+        });
+    }
+</script>
 {% endblock %}
