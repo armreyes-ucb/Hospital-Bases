@@ -1,0 +1,63 @@
+from datetime import datetime
+
+from bson import ObjectId
+from flask import Blueprint, flash, redirect, request, url_for
+
+from config import HOSPITAL_TIMEZONE
+from database import dbConnection
+from models.medical_note import MedicalNote
+from routes.patients import _get_patient_or_404
+
+
+notes_bp = Blueprint("notes", __name__)
+db = dbConnection()
+medical_notes = db["medical_notes"]
+doctors = db["doctors"]
+
+MAX_NOTE_LENGTH = 5000
+
+
+@notes_bp.post("/pacientes/<string:patient_id>/notas")
+def create_note(patient_id):
+    patient = _get_patient_or_404(patient_id)
+
+    contenido = request.form.get("contenido", "").strip()
+    medico_id = request.form.get("medico_id", "").strip()
+
+    if not contenido:
+        flash("El texto de la nota es obligatorio.", "danger")
+        return redirect(
+            url_for("patients.detail_patient", patient_id=patient_id), code=303
+        )
+    if len(contenido) > MAX_NOTE_LENGTH:
+        flash(
+            f"La nota no puede superar los {MAX_NOTE_LENGTH} caracteres.", "danger"
+        )
+        return redirect(
+            url_for("patients.detail_patient", patient_id=patient_id), code=303
+        )
+
+    if not ObjectId.is_valid(medico_id):
+        flash("Selecciona un médico válido.", "danger")
+        return redirect(
+            url_for("patients.detail_patient", patient_id=patient_id), code=303
+        )
+
+    doctor = doctors.find_one({"_id": ObjectId(medico_id)}, {"nombre": 1})
+    if doctor is None:
+        flash("Selecciona un médico válido.", "danger")
+        return redirect(
+            url_for("patients.detail_patient", patient_id=patient_id), code=303
+        )
+
+    note = MedicalNote(
+        contenido=contenido,
+        paciente_id=patient["_id"],
+        medico_id=doctor["_id"],
+        medico_nombre=doctor.get("nombre", ""),
+        fecha_hora=datetime.now(HOSPITAL_TIMEZONE).replace(tzinfo=None),
+    )
+    medical_notes.insert_one(note.toDBCollection())
+    flash("Nota médica registrada correctamente.", "success")
+
+    return redirect(url_for("patients.detail_patient", patient_id=patient_id), code=303)

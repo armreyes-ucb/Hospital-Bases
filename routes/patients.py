@@ -6,12 +6,14 @@ from bson.errors import InvalidId
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from database import dbConnection
+from models.medical_note import MedicalNote
 from models.patient import Patient
 
 
 patients_bp = Blueprint("patients", __name__)
 db = dbConnection()
 patients = db["patients"]
+medical_notes = db["medical_notes"]
 
 
 def _parse_object_id(patient_id):
@@ -153,7 +155,21 @@ def new_patient():
 def detail_patient(patient_id):
     document = _get_patient_or_404(patient_id)
     patient = Patient.from_mongo(document)
-    return render_template("patients/detail.html", patient=patient)
+    notes = [
+        MedicalNote.from_mongo(note)
+        for note in medical_notes.find({"paciente_id": document["_id"]}).sort(
+            [("fecha_hora", -1), ("_id", -1)]
+        )
+    ]
+    doctors = list(
+        db["doctors"].find({}, {"nombre": 1, "especialidad": 1}).sort("nombre", 1)
+    )
+    return render_template(
+        "patients/detail.html",
+        patient=patient,
+        notes=notes,
+        doctors=doctors,
+    )
 
 
 @patients_bp.route("/pacientes/<string:patient_id>/editar", methods=["GET", "POST"])
