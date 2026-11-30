@@ -1,16 +1,30 @@
 {% extends "base.html" %}
 
-{% block title %}Citas del día | Centro Médico{% endblock %}
+{% block title %}Citas | Centro Médico{% endblock %}
 
 {% block content %}
 <section class="container py-4">
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3 mb-4">
         <div>
-            <h1 class="mb-1">Citas del día</h1>
-            <p class="text-secondary mb-0">{{ today }}</p>
+            <h1 class="mb-1">Citas</h1>
+            <p class="text-secondary mb-0">{{ selected_date_display }}</p>
         </div>
         <a href="{{ url_for('appointments.new_appointment') }}" class="btn btn-primary">Agendar cita</a>
     </div>
+
+    <form method="get" action="{{ url_for('appointments.list_today_appointments') }}"
+          class="row g-2 align-items-end mb-4">
+        <div class="col-12 col-sm-auto">
+            <label for="fecha" class="form-label mb-1">Ver citas de la fecha</label>
+            <input type="date" id="fecha" name="fecha" value="{{ selected_date }}" class="form-control" required>
+        </div>
+        <div class="col-12 col-sm-auto">
+            <button type="submit" class="btn btn-outline-primary">Ver citas</button>
+            {% if not is_today %}
+            <a href="{{ url_for('appointments.list_today_appointments') }}" class="btn btn-link">Ver hoy</a>
+            {% endif %}
+        </div>
+    </form>
 
     <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between">
@@ -32,7 +46,7 @@
                 </thead>
                 <tbody>
                     {% for appointment in appointments %}
-                    {% set passed = appointment.hora < current_time %}
+                    {% set passed = is_today and appointment.hora < current_time %}
                     <tr>
                         <th scope="row"><time datetime="{{ appointment.hora }}">{{ appointment.hora }}</time></th>
                         <td>{{ appointment.patient_name or 'Paciente no disponible' }}</td>
@@ -45,7 +59,7 @@
                         <td>
                             <button type="button" class="btn btn-sm btn-outline-danger"
                                     data-bs-toggle="modal" data-bs-target="#cancel-appointment-modal"
-                                    data-cancel-url="{{ url_for('appointments.cancel_appointment', appointment_id=appointment._id) }}">
+                                    data-cancel-url="{{ url_for('appointments.cancel_appointment', appointment_id=appointment._id, fecha=selected_date) }}">
                                 Cancelar cita
                             </button>
                         </td>
@@ -78,7 +92,7 @@
         </div>
         {% else %}
         <div class="card-body">
-            <p class="mb-0 text-secondary">No hay citas programadas para hoy.</p>
+            <p class="mb-0 text-secondary">No hay citas programadas para esta fecha.</p>
         </div>
         {% endif %}
     </div>
