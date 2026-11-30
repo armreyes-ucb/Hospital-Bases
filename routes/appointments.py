@@ -1,8 +1,9 @@
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time
 
 from bson import ObjectId
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
+from config import HOSPITAL_TIMEZONE
 from database import dbConnection
 
 
@@ -10,7 +11,6 @@ appointments_bp = Blueprint("appointments", __name__)
 db = dbConnection()
 OPENING_TIME = time(8)
 CLOSING_TIME = time(18)
-HOSPITAL_TIMEZONE = timezone(timedelta(hours=-4), "America/La_Paz")
 
 
 @appointments_bp.route("/citas")
