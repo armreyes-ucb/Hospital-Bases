@@ -13,12 +13,29 @@ OPENING_TIME = time(8)
 CLOSING_TIME = time(18)
 
 
+def _get_selected_date(now, value):
+    if not value:
+        return now.date()
+
+    try:
+        selected_date = date.fromisoformat(value)
+    except ValueError:
+        return None
+
+    return selected_date if selected_date.isoformat() == value else None
+
+
 @appointments_bp.route("/citas")
 def list_today_appointments():
     now = datetime.now(HOSPITAL_TIMEZONE)
+    selected_date = _get_selected_date(now, request.args.get("fecha", "").strip())
+    if selected_date is None:
+        flash("Selecciona una fecha válida.", "warning")
+        return redirect(url_for("appointments.list_today_appointments"), code=303)
+
     appointments = list(db["appointments"].aggregate([
         {"$match": {
-            "fecha": now.date().isoformat(),
+            "fecha": selected_date.isoformat(),
             "estado": {"$ne": "cancelada"},
         }},
         {"$sort": {"hora": 1, "_id": 1}},
@@ -44,8 +61,10 @@ def list_today_appointments():
     return render_template(
         "appointments/today.html",
         appointments=appointments,
-        today=now.strftime("%d/%m/%Y"),
+        selected_date=selected_date.isoformat(),
+        selected_date_display=selected_date.strftime("%d/%m/%Y"),
         current_time=now.strftime("%H:%M"),
+        is_today=selected_date == now.date(),
     )
 
 
@@ -86,9 +105,17 @@ def new_appointment():
 
 @appointments_bp.post("/citas/<appointment_id>/cancelar")
 def cancel_appointment(appointment_id):
+    now = datetime.now(HOSPITAL_TIMEZONE)
+    selected_date = _get_selected_date(now, request.args.get("fecha", "").strip())
+    if selected_date is None:
+        selected_date = now.date()
+    list_url = url_for(
+        "appointments.list_today_appointments", fecha=selected_date.isoformat()
+    )
+
     if not ObjectId.is_valid(appointment_id):
         flash("La cita seleccionada no es válida.", "danger")
-        return redirect(url_for("appointments.list_today_appointments"), code=303)
+        return redirect(list_url, code=303)
 
     result = db["appointments"].update_one(
         {"_id": ObjectId(appointment_id), "estado": {"$ne": "cancelada"}},
@@ -99,7 +126,7 @@ def cancel_appointment(appointment_id):
     else:
         flash("La cita ya fue cancelada o no existe.", "warning")
 
-    return redirect(url_for("appointments.list_today_appointments"), code=303)
+    return redirect(list_url, code=303)
 
 
 def validate_appointment(values, patients, doctors):
