@@ -98,7 +98,9 @@
                         Ver historial completo
                     </a>
                     {% endif %}
-                    <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}" class="btn btn-sm btn-outline-secondary">
+                    <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}"
+                       class="btn btn-sm btn-primary"
+                       title="Descargar el historial completo del paciente en PDF">
                         Exportar historial PDF
                     </a>
                 </div>

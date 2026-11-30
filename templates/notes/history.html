@@ -17,7 +17,9 @@
                 <span class="badge text-bg-primary fs-6">
                     {{ total_notes }} nota{% if total_notes != 1 %}s{% endif %}
                 </span>
-                <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}" class="btn btn-sm btn-outline-secondary">
+                <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}"
+                   class="btn btn-sm btn-primary"
+                   title="Descargar el historial completo del paciente en PDF">
                     Exportar historial PDF
                 </a>
             </div>
@@ -84,7 +86,9 @@
             ← Volver al perfil del paciente
         </a>
         <div class="d-flex flex-column flex-sm-row gap-2">
-            <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}" class="btn btn-outline-secondary">
+            <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}"
+               class="btn btn-outline-primary"
+               title="Descargar el historial completo del paciente en PDF">
                 Exportar historial PDF
             </a>
             {% if notes %}
