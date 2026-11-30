@@ -1,11 +1,12 @@
 from datetime import datetime
 
 from bson import ObjectId
-from flask import Blueprint, flash, redirect, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from config import HOSPITAL_TIMEZONE
 from database import dbConnection
 from models.medical_note import MedicalNote
+from models.patient import Patient
 from routes.patients import _get_patient_or_404
 
 
@@ -15,6 +16,7 @@ medical_notes = db["medical_notes"]
 doctors = db["doctors"]
 
 MAX_NOTE_LENGTH = 5000
+PER_PAGE = 10
 
 
 @notes_bp.post("/pacientes/<string:patient_id>/notas")
@@ -61,3 +63,36 @@ def create_note(patient_id):
     flash("Nota médica registrada correctamente.", "success")
 
     return redirect(url_for("patients.detail_patient", patient_id=patient_id), code=303)
+
+
+@notes_bp.get("/pacientes/<string:patient_id>/notas")
+def list_notes(patient_id):
+    document = _get_patient_or_404(patient_id)
+    patient = Patient.from_mongo(document)
+    page = max(request.args.get("page", 1, type=int) or 1, 1)
+
+    query = {"paciente_id": document["_id"]}
+    total_notes = medical_notes.count_documents(query)
+    total_pages = max((total_notes + PER_PAGE - 1) // PER_PAGE, 1)
+
+    if page > total_pages:
+        return redirect(
+            url_for("notes.list_notes", patient_id=patient_id, page=total_pages)
+        )
+
+    notes = [
+        MedicalNote.from_mongo(note)
+        for note in medical_notes.find(query)
+        .sort([("fecha_hora", -1), ("_id", -1)])
+        .skip((page - 1) * PER_PAGE)
+        .limit(PER_PAGE)
+    ]
+
+    return render_template(
+        "notes/history.html",
+        patient=patient,
+        notes=notes,
+        page=page,
+        total_pages=total_pages,
+        total_notes=total_notes,
+    )
