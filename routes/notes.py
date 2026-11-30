@@ -1,13 +1,25 @@
 from datetime import datetime
 
 from bson import ObjectId
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    flash,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    url_for,
+)
 
 from config import HOSPITAL_TIMEZONE
 from database import dbConnection
 from models.medical_note import MedicalNote
 from models.patient import Patient
 from routes.patients import _get_patient_or_404
+from utils.medical_history_pdf import (
+    build_history_filename,
+    generate_medical_history_pdf,
+)
 
 
 notes_bp = Blueprint("notes", __name__)
@@ -95,4 +107,26 @@ def list_notes(patient_id):
         page=page,
         total_pages=total_pages,
         total_notes=total_notes,
+    )
+
+
+@notes_bp.get("/pacientes/<string:patient_id>/historial.pdf")
+def export_history_pdf(patient_id):
+    document = _get_patient_or_404(patient_id)
+    patient = Patient.from_mongo(document)
+    notes = [
+        MedicalNote.from_mongo(note)
+        for note in medical_notes.find({"paciente_id": document["_id"]}).sort(
+            [("fecha_hora", -1), ("_id", -1)]
+        )
+    ]
+
+    pdf_buffer = generate_medical_history_pdf(patient, notes)
+    filename = build_history_filename(patient.dni)
+
+    return send_file(
+        pdf_buffer,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=filename,
     )
