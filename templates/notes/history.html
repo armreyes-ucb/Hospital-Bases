@@ -13,9 +13,14 @@
                 <h1 class="mb-1">Historial de notas médicas</h1>
                 <p class="text-secondary mb-0">{{ patient.nombre }} · DNI {{ patient.dni }}</p>
             </div>
-            <span class="badge text-bg-primary fs-6">
-                {{ total_notes }} nota{% if total_notes != 1 %}s{% endif %}
-            </span>
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+                <span class="badge text-bg-primary fs-6">
+                    {{ total_notes }} nota{% if total_notes != 1 %}s{% endif %}
+                </span>
+                <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}" class="btn btn-sm btn-outline-secondary">
+                    Exportar historial PDF
+                </a>
+            </div>
         </div>
     </div>
 
@@ -78,11 +83,16 @@
         <a href="{{ url_for('patients.detail_patient', patient_id=patient.id) }}" class="btn btn-outline-secondary">
             ← Volver al perfil del paciente
         </a>
-        {% if notes %}
-        <a href="{{ url_for('patients.detail_patient', patient_id=patient.id) }}" class="btn btn-primary">
-            Agregar nota
-        </a>
-        {% endif %}
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <a href="{{ url_for('notes.export_history_pdf', patient_id=patient.id) }}" class="btn btn-outline-secondary">
+                Exportar historial PDF
+            </a>
+            {% if notes %}
+            <a href="{{ url_for('patients.detail_patient', patient_id=patient.id) }}" class="btn btn-primary">
+                Agregar nota
+            </a>
+            {% endif %}
+        </div>
     </div>
 </section>
 {% endblock %}
