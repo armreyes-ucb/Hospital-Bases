@@ -14,6 +14,7 @@ patients_bp = Blueprint("patients", __name__)
 db = dbConnection()
 patients = db["patients"]
 medical_notes = db["medical_notes"]
+RECENT_NOTES_LIMIT = 3
 
 
 def _parse_object_id(patient_id):
@@ -155,11 +156,13 @@ def new_patient():
 def detail_patient(patient_id):
     document = _get_patient_or_404(patient_id)
     patient = Patient.from_mongo(document)
-    notes = [
+    notes_query = {"paciente_id": document["_id"]}
+    total_notes = medical_notes.count_documents(notes_query)
+    recent_notes = [
         MedicalNote.from_mongo(note)
-        for note in medical_notes.find({"paciente_id": document["_id"]}).sort(
-            [("fecha_hora", -1), ("_id", -1)]
-        )
+        for note in medical_notes.find(notes_query)
+        .sort([("fecha_hora", -1), ("_id", -1)])
+        .limit(RECENT_NOTES_LIMIT)
     ]
     doctors = list(
         db["doctors"].find({}, {"nombre": 1, "especialidad": 1}).sort("nombre", 1)
@@ -167,7 +170,8 @@ def detail_patient(patient_id):
     return render_template(
         "patients/detail.html",
         patient=patient,
-        notes=notes,
+        recent_notes=recent_notes,
+        total_notes=total_notes,
         doctors=doctors,
     )
 

@@ -45,8 +45,11 @@
     </div>
 
     <div class="card mt-4">
-        <div class="card-header">
+        <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
             <h2 class="h5 mb-0">Notas médicas</h2>
+            <span class="badge text-bg-primary">
+                {{ total_notes }} nota{% if total_notes != 1 %}s{% endif %}
+            </span>
         </div>
         <div class="card-body">
             {% if doctors %}
@@ -87,21 +90,25 @@
 
             <hr class="my-4">
 
-            <h3 class="h6">Historial de notas</h3>
-            {% if notes %}
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                <h3 class="h6 mb-0">Notas recientes</h3>
+                {% if total_notes > 0 %}
+                <a href="{{ url_for('notes.list_notes', patient_id=patient.id) }}" class="btn btn-sm btn-outline-primary">
+                    Ver historial completo
+                </a>
+                {% endif %}
+            </div>
+            {% if recent_notes %}
             <div class="list-group list-group-flush">
-                {% for note in notes %}
-                <article class="list-group-item px-0">
-                    <p class="mb-2" style="white-space: pre-line;">{{ note.contenido }}</p>
-                    <div class="d-flex flex-column flex-sm-row justify-content-between gap-1 text-secondary small">
-                        <span>{{ note.medico_nombre }}</span>
-                        <time datetime="{{ note.fecha_hora.isoformat() if note.fecha_hora else '' }}">
-                            {{ note.fecha_hora.strftime('%d/%m/%Y %H:%M') if note.fecha_hora else '—' }}
-                        </time>
-                    </div>
-                </article>
+                {% for note in recent_notes %}
+                {% include "notes/_note_item.html" %}
                 {% endfor %}
             </div>
+            {% if total_notes > recent_notes|length %}
+            <p class="text-secondary small mt-3 mb-0">
+                Mostrando las {{ recent_notes|length }} notas más recientes de {{ total_notes }}.
+            </p>
+            {% endif %}
             {% else %}
             <p class="text-secondary mb-0">Este paciente aún no tiene notas médicas.</p>
             {% endif %}
