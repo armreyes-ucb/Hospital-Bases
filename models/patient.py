@@ -10,12 +10,14 @@ class Patient:
         telefono,
         fecha_registro=None,
         id=None,
+        foto_url="",
     ):
         self.id = id
         self.nombre = nombre
         self.dni = dni
         self.fecha_nacimiento = fecha_nacimiento
         self.telefono = telefono
+        self.foto_url = foto_url
         self.fecha_registro = fecha_registro or datetime.utcnow()
 
     def toDBCollection(self):
@@ -24,6 +26,7 @@ class Patient:
             "dni": self.dni,
             "fecha_nacimiento": self.fecha_nacimiento,
             "telefono": self.telefono,
+            "foto_url": self.foto_url,
             "fecha_registro": self.fecha_registro,
         }
 
@@ -35,6 +38,7 @@ class Patient:
             dni=document.get("dni", ""),
             fecha_nacimiento=document.get("fecha_nacimiento", ""),
             telefono=document.get("telefono", ""),
+            foto_url=document.get("foto_url", ""),
             fecha_registro=document.get("fecha_registro", datetime.utcnow()),
             id=str(document_id) if document_id is not None else None,
         )

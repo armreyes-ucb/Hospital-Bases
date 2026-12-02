@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from urllib.parse import urlsplit
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -39,12 +40,14 @@ def _validate_patient_form(form, exclude_id=None):
     dni = form.get("dni", "").strip()
     fecha_nacimiento = form.get("fecha_nacimiento", "").strip()
     telefono = form.get("telefono", "").strip()
+    foto_url = form.get("foto_url", "").strip()
 
     values = {
         "nombre": nombre,
         "dni": dni,
         "fecha_nacimiento": fecha_nacimiento,
         "telefono": telefono,
+        "foto_url": foto_url,
     }
 
     if not nombre or not dni or not fecha_nacimiento or not telefono:
@@ -55,6 +58,14 @@ def _validate_patient_form(form, exclude_id=None):
         return values, "El DNI debe contener exactamente 8 dígitos"
     if not re.fullmatch(r"\d{8}", telefono):
         return values, "El teléfono debe contener exactamente 8 dígitos"
+    if foto_url:
+        try:
+            url = urlsplit(foto_url)
+            valid_url = url.scheme in ("http", "https") and url.hostname
+        except ValueError:
+            valid_url = False
+        if not valid_url or len(foto_url) > 2048 or any(char.isspace() for char in foto_url):
+            return values, "Ingresa una URL de imagen válida que empiece con http:// o https://"
 
     try:
         birth_date = date.fromisoformat(fecha_nacimiento)
@@ -145,6 +156,7 @@ def new_patient():
         dni=values["dni"],
         fecha_nacimiento=values["fecha_nacimiento"],
         telefono=values["telefono"],
+        foto_url=values["foto_url"],
     )
     patients.insert_one(patient.toDBCollection())
     flash(f"Paciente {values['nombre']} registrado exitosamente", "success")
@@ -204,6 +216,7 @@ def edit_patient(patient_id):
             dni=values["dni"],
             fecha_nacimiento=values["fecha_nacimiento"],
             telefono=values["telefono"],
+            foto_url=values["foto_url"],
             fecha_registro=document.get("fecha_registro"),
             id=patient_id,
         )
@@ -221,6 +234,7 @@ def edit_patient(patient_id):
                 "dni": values["dni"],
                 "fecha_nacimiento": values["fecha_nacimiento"],
                 "telefono": values["telefono"],
+                "foto_url": values["foto_url"],
             }
         },
     )

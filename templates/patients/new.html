@@ -46,6 +46,12 @@
                        max="{{ today or '' }}" autocomplete="bday" required>
                 <div class="invalid-feedback">Selecciona una fecha de nacimiento válida.</div>
             </div>
+            <div class="col-12">
+                <label for="foto_url" class="form-label">URL de la foto (opcional)</label>
+                <input type="url" class="form-control" id="foto_url" name="foto_url"
+                       value="{{ foto_url or '' }}" maxlength="2048" placeholder="https://ejemplo.com/foto.jpg">
+            </div>
+
             <div class="col-12"><p class="form-text mb-0"><span class="required-mark">*</span> Campos obligatorios.</p></div>
             <div class="col-12 d-flex flex-column flex-sm-row justify-content-end gap-2 pt-2">
                 <a href="{{ url_for('patients.list_patients') }}" class="btn btn-secondary">Cancelar</a>
