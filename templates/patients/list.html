@@ -34,6 +34,30 @@
                         <button class="btn btn-outline-primary" type="submit">Buscar</button>
                     </div>
                     <div id="search-help" class="form-text">La lista se filtra mientras escribes.</div>
+                    {% if dni_search %}
+                    <input type="hidden" name="dni" value="{{ dni_search }}">
+                    {% endif %}
+                    <fieldset class="mt-3">
+                        <legend class="fs-6 fw-semibold">Fecha de registro</legend>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <label for="registro-desde" class="form-label">Desde</label>
+                                <input type="date" class="form-control" id="registro-desde"
+                                       name="desde" value="{{ date_from }}">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="registro-hasta" class="form-label">Hasta</label>
+                                <input type="date" class="form-control" id="registro-hasta"
+                                       name="hasta" value="{{ date_to }}">
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="submit" class="btn btn-outline-primary">Aplicar filtros</button>
+                        {% if has_filters %}
+                        <a href="{{ url_for('patients.list_patients') }}" class="btn btn-outline-secondary">Limpiar filtros</a>
+                        {% endif %}
+                    </div>
                 </form>
                 </div>
             </div>
@@ -98,7 +122,7 @@
         <nav class="px-3 px-md-4 py-3" aria-label="Paginación de pacientes">
             <ul class="pagination justify-content-center flex-wrap mb-0">
                 {% if page > 1 %}
-                <li class="page-item"><a class="page-link" href="{{ url_for('patients.list_patients', page=page-1, search=search) }}">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="{{ url_for('patients.list_patients', page=page-1, search=search, dni=dni_search, desde=date_from, hasta=date_to) }}">Anterior</a></li>
                 {% else %}
                 <li class="page-item disabled"><span class="page-link">Anterior</span></li>
                 {% endif %}
@@ -106,11 +130,11 @@
                     {% if p == page %}
                     <li class="page-item active" aria-current="page"><span class="page-link">{{ p }}</span></li>
                     {% else %}
-                    <li class="page-item"><a class="page-link" href="{{ url_for('patients.list_patients', page=p, search=search) }}">{{ p }}</a></li>
+                    <li class="page-item"><a class="page-link" href="{{ url_for('patients.list_patients', page=p, search=search, dni=dni_search, desde=date_from, hasta=date_to) }}">{{ p }}</a></li>
                     {% endif %}
                 {% endfor %}
                 {% if page < total_pages %}
-                <li class="page-item"><a class="page-link" href="{{ url_for('patients.list_patients', page=page+1, search=search) }}">Siguiente</a></li>
+                <li class="page-item"><a class="page-link" href="{{ url_for('patients.list_patients', page=page+1, search=search, dni=dni_search, desde=date_from, hasta=date_to) }}">Siguiente</a></li>
                 {% else %}
                 <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
                 {% endif %}
@@ -119,9 +143,9 @@
         {% endif %}
         {% else %}
         <div class="text-center py-5">
-            {% if search %}
+            {% if has_filters %}
             <h2 class="h5">No se encontraron pacientes</h2>
-            <p class="text-secondary mb-3">No hay resultados para “{{ search }}”. Prueba con otro nombre o DNI.</p>
+            <p class="text-secondary mb-3">No hay pacientes que coincidan con los filtros seleccionados.</p>
             <a href="{{ url_for('patients.list_patients') }}" class="btn btn-outline-primary">Limpiar búsqueda</a>
             {% else %}
             <h2 class="h5">Aún no hay pacientes</h2>

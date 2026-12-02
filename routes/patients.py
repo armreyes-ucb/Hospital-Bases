@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, datetime, time
 from urllib.parse import urlsplit
 
 from bson import ObjectId
@@ -93,7 +93,19 @@ def list_patients():
     page = max(request.args.get("page", 1, type=int) or 1, 1)
     search = request.args.get("search", request.args.get("q", "")).strip()
     dni_search = request.args.get("dni", "").strip()
+    date_from = request.args.get("desde", "").strip()
+    date_to = request.args.get("hasta", "").strip()
     per_page = 10
+
+    try:
+        start = date.fromisoformat(date_from) if date_from else None
+        end = date.fromisoformat(date_to) if date_to else None
+    except ValueError:
+        flash("Ingresa fechas de registro válidas.", "warning")
+        return redirect(url_for("patients.list_patients", search=search, dni=dni_search))
+    if start and end and start > end:
+        flash("La fecha Desde debe ser anterior o igual a la fecha Hasta.", "warning")
+        return redirect(url_for("patients.list_patients", search=search, dni=dni_search))
 
     query = {}
     filters = []
@@ -108,6 +120,13 @@ def list_patients():
         )
     if dni_search:
         filters.append({"dni": dni_search})
+    registration_range = {}
+    if start:
+        registration_range["$gte"] = datetime.combine(start, time.min)
+    if end:
+        registration_range["$lte"] = datetime.combine(end, time.max)
+    if registration_range:
+        filters.append({"fecha_registro": registration_range})
     if filters:
         query = filters[0] if len(filters) == 1 else {"$and": filters}
 
@@ -132,6 +151,9 @@ def list_patients():
         filtered_patients=total_patients,
         search=search,
         dni_search=dni_search,
+        date_from=start.isoformat() if start else "",
+        date_to=end.isoformat() if end else "",
+        has_filters=bool(filters),
     )
 
 
