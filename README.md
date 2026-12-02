@@ -90,3 +90,7 @@ Hospital-Bases/
 ## Tablero Trello
 
 [Ver tablero del proyecto en Trello](https://trello.com/b/Eod8LzBL/hospital-bases)
+
+## Drive del Video
+
+https://drive.google.com/file/d/177qHH3cTv5tAcRaV0Dp6dvSwMCbh4sak/view?usp=sharing
